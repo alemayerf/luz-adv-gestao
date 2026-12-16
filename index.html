@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Gestão do escritório</title>
-<meta name="claude:search" content="Protótipo de sistema de gestão para escritório de advocacia: painel de controladoria, processos em lista e quadro, publicações do DJEN capturadas pela OAB com sugestão de prazo, prazos com calculadora de dias úteis, financeiro com receitas, despesas e inadimplência, mensagens a clientes pelo WhatsApp com modelos, e metas por advogado. Visual sóbrio em verde-petróleo sobre fundo claro, com dados fictícios de exemplo. Parecido com um software jurídico ou planilha de controle processual.">
+<meta name="claude:search" content="Protótipo de sistema de gestão para escritório de advocacia: painel de controladoria, cadastro de clientes, processos em lista e quadro com anotação de andamentos, publicações do DJEN capturadas pela OAB com sugestão de prazo, prazos com calculadora de dias úteis, financeiro com receitas, despesas, inadimplência e repasse a advogados parceiros, mensagens a clientes pelo WhatsApp com modelos, e metas por advogado. Visual sóbrio em verde-petróleo sobre fundo claro, com dados fictícios de exemplo. Parecido com um software jurídico ou planilha de controle processual.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -116,7 +116,7 @@ a.pri{display:inline-flex;align-items:center;justify-content:center;min-height:4
 <header>
   <div class="wrap top"><div class="mono">A</div><div><b>Gestão do escritório</b><span id="hSub">Processos, prazos, financeiro e controladoria · protótipo</span></div></div>
   <div class="wrap"><nav id="nav">
-    <a href="#painel">Painel</a><a href="#processos">Processos</a><a href="#prazos">Prazos</a><a href="#publicacoes">Publicações</a><a href="#financeiro">Financeiro</a><a href="#mensagens">Mensagens</a><a href="#metas">Metas e equipe</a>
+    <a href="#painel">Painel</a><a href="#clientes">Clientes</a><a href="#processos">Processos</a><a href="#prazos">Prazos</a><a href="#publicacoes">Publicações</a><a href="#financeiro">Financeiro</a><a href="#mensagens">Mensagens</a><a href="#metas">Metas e equipe</a>
   </nav></div>
 </header>
 
@@ -133,6 +133,12 @@ a.pri{display:inline-flex;align-items:center;justify-content:center;min-height:4
       </div>
     </div>
     <div class="panel" style="margin-top:28px"><h2>Processos parados há mais de 60 dias</h2><p class="key">Sem andamento registrado. Peça impulso oficial, verifique o eproc ou justifique.</p><div id="stale"></div></div>
+  </section>
+
+  <section id="v-clientes" class="view">
+    <div class="lead"><div><h1>Clientes</h1><p id="cCount"></p></div><button class="pri" data-newcli="">Novo cliente</button></div>
+    <div class="tools"><input id="cBusca" type="search" placeholder="Buscar por nome, CPF, telefone ou e-mail"><select id="cFil"><option value="">Todos os clientes</option><option value="atraso">Com parcela em atraso</option><option value="sem">Sem WhatsApp autorizado</option></select></div>
+    <div id="cliOut"></div>
   </section>
 
   <section id="v-processos" class="view">
@@ -177,8 +183,9 @@ a.pri{display:inline-flex;align-items:center;justify-content:center;min-height:4
     <div class="lead"><div><h1 id="fTitle">Financeiro</h1><p id="fSub"></p></div><button class="pri" data-new="fin">Novo lançamento</button></div>
     <div class="figs money" id="fFigs"></div>
     <div class="grid">
-      <div class="panel"><h2>Receitas e despesas por mês</h2><p class="key">Verde: receitas · grafite: despesas · à direita, o resultado. Meses futuros, mais claros, mostram só o que já está lançado.</p><div id="fChart"></div></div>
+      <div class="panel"><h2>Receitas e despesas por mês</h2><p class="key">Verde: receitas, já sem os repasses a parceiros · grafite: despesas · à direita, o resultado. Meses futuros, mais claros, mostram só o que já está lançado.</p><div id="fChart"></div></div>
       <div>
+        <div class="panel"><h2>Parceiros e repasses</h2><p class="key">O repasse é calculado sobre o que já foi recebido, pelo percentual de cada lançamento.</p><div id="fParc"></div><button type="button" class="lnk" id="parcAdd">Adicionar parceiro</button></div>
         <div class="panel"><h2>Em atraso</h2><div id="fLate"></div></div>
         <div class="panel"><h2>Receitas dos últimos 6 meses por categoria</h2><div id="fCat"></div></div>
       </div>
@@ -205,7 +212,7 @@ a.pri{display:inline-flex;align-items:center;justify-content:center;min-height:4
 <dialog id="dProc"><form id="fProc">
   <h2 id="dProcT">Processo</h2>
   <label class="full">Número<input id="pNum" required placeholder="0000000-00.0000.0.00.0000"></label>
-  <label>Cliente (iniciais)<input id="pCli" required></label>
+  <label>Cliente<select id="pCli" required></select></label>
   <label>Parte contrária<input id="pReu"></label>
   <label>Área<select id="pArea"></select></label>
   <label>Ação<input id="pAcao" required></label>
@@ -214,9 +221,8 @@ a.pri{display:inline-flex;align-items:center;justify-content:center;min-height:4
   <label>Responsável<select id="pResp"></select></label>
   <label>Distribuição<input id="pDist" type="date"></label>
   <label>Último andamento<input id="pMov" type="date"></label>
-  <label>Nome para contato<input id="pNome"></label>
-  <label>WhatsApp<input id="pTel" type="tel" inputmode="tel" placeholder="(00) 90000-0000"></label>
-  <label class="full chk"><input type="checkbox" id="pWa">Cliente autorizou contato por WhatsApp (registre no contrato ou na procuração)</label>
+  <label>Advogado parceiro<select id="pParc"></select></label>
+  <label>% do parceiro<input id="pPct" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label>
   <div class="full" id="pPrz"></div>
   <div class="act"><button type="button" id="pDel" class="lnk">Excluir</button><button type="button" data-close>Cancelar</button><button class="pri">Salvar</button></div>
 </form></dialog>
@@ -243,8 +249,23 @@ a.pri{display:inline-flex;align-items:center;justify-content:center;min-height:4
   <label>Valor (R$)<input id="nVal" type="number" step="0.01" min="0" inputmode="decimal" required></label>
   <label>Vencimento<input id="nVenc" type="date" required></label>
   <label>Pago em<input id="nPago" type="date"></label>
+  <label class="onlyR">Advogado parceiro<select id="nPc"></select></label>
+  <label class="onlyR">% do parceiro<input id="nPct" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label>
+  <label class="onlyR">Repasse feito em<input id="nRep" type="date"></label>
   <label id="nParcL">Parcelas mensais<input id="nParc" type="number" min="1" max="60" value="1"></label>
   <div class="act"><button type="button" id="nDel" class="lnk">Excluir</button><button type="button" data-close>Cancelar</button><button class="pri">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dCli"><form id="fCli">
+  <h2 id="dCliT">Cliente</h2>
+  <label class="full">Nome completo<input id="cNome" required></label>
+  <label>CPF<input id="cCpf" inputmode="numeric" placeholder="000.000.000-00"></label>
+  <label>WhatsApp<input id="cTel" type="tel" inputmode="tel" placeholder="(00) 90000-0000"></label>
+  <label class="full">E-mail<input id="cMail" type="email"></label>
+  <label class="full chk"><input type="checkbox" id="cWa">Autorizou contato por WhatsApp (registre no contrato ou na procuração)</label>
+  <label class="full">Observações<textarea id="cObs" style="min-height:80px"></textarea></label>
+  <div class="full" id="cExtra"></div>
+  <div class="act"><button type="button" id="cDel" class="lnk">Excluir</button><button type="button" data-close>Cancelar</button><button class="pri">Salvar</button></div>
 </form></dialog>
 
 <dialog id="dMsg"><form id="fMsg">
@@ -290,6 +311,7 @@ const FASES=['Administrativo','Distribuído','Instrução e perícia','Sentença
 const TIPOS=[['Manifestação sobre laudo',1,15],['Réplica',1,15],['Emenda à inicial',1,15],['Embargos de declaração',1,5],['Recurso inominado',1,10],['Contrarrazões',1,10],['Recurso ordinário',1,8],['Apelação',1,15],['Manifestação sobre acordo',1,5],['Manifestação',1,15],['Cumprimento de exigência INSS',1,30],['Audiência',0,0],['Perícia',0,0]];
 const PECA=new Set(TIPOS.filter(t=>t[1]).map(t=>t[0]));
 const KEY='fp-gestao-v1';
+const ANDS={'Administrativo':'Requerimento protocolado no INSS; aguardando análise.','Distribuído':'Processo aguardando citação.','Instrução e perícia':'Perícia realizada; aguardando juntada do laudo.','Sentença':'Sentença publicada; prazo recursal em análise.','Recurso':'Recurso remetido à instância superior.','Cumprimento e RPV':'Requisição de pagamento (RPV) expedida; aguardando depósito.','Encerrado':'Acordo homologado; processo arquivado.'};
 const NOMES=['Maria','João','Lúcia','Roberto','Elaine','Cíntia','Antônio','Dirce','Valter','Sandra','Francisco','Hélio','Ivone','Kátia','Nelson','Geraldo','Odete','Paulo','Teresa','Beatriz'];
 const CATR=['Honorários contratuais','Honorários de êxito','Destaque em RPV/precatório','Sucumbência','Consultas e pareceres','Reembolso de despesas'];
 const CATD=['Folha e pró-labore','Aluguel','Contabilidade','Software jurídico','Marketing','Impostos','Custas e perícias','Outras despesas'];
@@ -304,6 +326,11 @@ const brl0=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',ma
 const brlk=v=>{const a=Math.abs(v),sg=v<0?'−':'';return a>=1000?`${sg}R$ ${(a/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} mil`:sg+brl0(a)};
 const sum=a=>a.reduce((t,f)=>t+(+f.valor||0),0);
 const inM=(s,m)=>!!s&&s.slice(0,7)===m;
+const cliOf=p=>S.cli.find(c=>c.id===p.cliId)||{nome:p.cli||'—',cpf:'',tel:'',wa:false};
+const cn=p=>cliOf(p).nome;
+const rv=f=>f.parc?(+f.valor||0)*(+f.pct||0)/100:0;
+const sumR=a=>a.reduce((t,f)=>t+rv(f),0);
+const parcN=id=>(S.parc.find(x=>x.id===id)||{nome:'parceiro'}).nome;
 const finSt=f=>f.pago?'pago':f.venc<T?'atraso':'aberto';
 
 function sample(){
@@ -330,7 +357,7 @@ function sample(){
     ['5002204-27.2026.8.24.0001','P. L. R.','Transportadora Épsilon','Consumidor e bancário','Indenização por extravio de mercadoria','Juizado Especial Cível','Sentença','a3',220,25],
     ['5018832-64.2023.4.04.7001','T. S. C.','INSS','Previdenciário','Aposentadoria por tempo de contribuição','JEF','Cumprimento e RPV','a2',700,61],
     ['5014120-70.2026.4.04.7001','B. N. V.','INSS','BPC/LOAS','BPC à pessoa com deficiência','JEF','Distribuído','a1',12,12]
-  ].map((r,i)=>({id:'p'+(i+1),num:r[0],cli:r[1],reu:r[2],area:r[3],acao:r[4],org:r[5],fase:r[6],resp:r[7],dist:r[6]==='Administrativo'?'':ago(r[8]),mov:ago(r[9]),nome:NOMES[i],tel:`(00) 95550-01${pad(i+1)}`,wa:i!==6&&i!==14}));
+  ].map((r,i)=>({id:'p'+(i+1),num:r[0],cli:r[1],reu:r[2],area:r[3],acao:r[4],org:r[5],fase:r[6],resp:r[7],dist:r[6]==='Administrativo'?'':ago(r[8]),mov:ago(r[9])}));
   const Z=[
     ['p2','Manifestação sobre laudo',iso(subUteis(NOW,2)),'a2',''],['p16','Manifestação sobre acordo',iso(subUteis(NOW,1)),'a2',''],
     ['p6','Réplica',T,'a3',''],['p1','Perícia',fwd(1),'a1',''],['p3','Embargos de declaração',fwd(2),'a1',''],
@@ -354,13 +381,21 @@ function sample(){
     ['p1','TRF4','JEF Previdenciário','Intimação',6,'Fica a parte autora intimada para, no prazo de 15 (quinze) dias, manifestar-se sobre o laudo pericial anexado.','tratada'],
     ['p9','TRF4','Turma Recursal','Intimação',8,'Fica a parte recorrida intimada para, no prazo de 10 (dez) dias, apresentar contrarrazões ao recurso inominado.','tratada']
   ].map((r,i)=>({id:'u'+(i+1),num:r[0]?pr(r[0]).num:r[7],resp:r[0]?pr(r[0]).resp:r[8],trib:r[1],org:r[2],tipo:r[3],dt:dU(r[4]),txt:r[5],status:r[6],tdt:r[6]==='tratada'?dU(r[4]-1):'',zid:''}));
-  return {adv,proc:P,prz:Z,seq:500,pub:U,fin:sampleFin(),tpl:TPL(),log:[],cfg:{esc:'Dra. Alessandra'}};
+  const C=[];
+  P.forEach((p,i)=>{if(p.id==='p17'){p.cliId='c1';return}const id='c'+(C.length+1);C.push({id,nome:`${NOMES[i]} ${p.cli.split(' ').slice(1).join(' ')}`.trim(),cpf:`000.000.${100+i}-00`,tel:`(00) 95550-01${pad(i+1)}`,email:'',wa:i!==6&&i!==14,obs:''});p.cliId=id});
+  const PA={p2:['pa1',30],p5:['pa1',30],p16:['pa1',30],p4:['pa2',40],p10:['pa2',40]};let nn=0;
+  P.forEach(p=>{const x=PA[p.id];p.parc=x?x[0]:'';p.pct=x?x[1]:0;p.and=[];
+    if(p.dist)p.and.push({id:'n'+(++nn),dt:p.dist,txt:'Petição inicial distribuída.'});
+    if(p.mov&&p.mov!==p.dist)p.and.unshift({id:'n'+(++nn),dt:p.mov,txt:ANDS[p.fase]})});
+  const FIN=sampleFin();FIN.forEach(f=>{const x=f.tipo==='r'&&PA[f.pid];f.parc=x?x[0]:'';f.pct=x?x[1]:0;f.rep=x&&f.pago&&diff(f.pago,T)>25?iso(addD(pd(f.pago),5)):''});
+  const parc=[{id:'pa1',nome:'Dr. Marcos Teixeira',oab:'',pct:30},{id:'pa2',nome:'Dra. Renata Alves',oab:'',pct:40}];
+  return {adv,proc:P,cli:C,parc,prz:Z,seq:500,pub:U,fin:FIN,tpl:TPL(),log:[],cfg:{esc:'Dra. Alessandra'}};
 }
 function sampleFin(){
   const F=[];let n=0;const add=(tipo,cat,desc,pid,valor,venc,pago)=>F.push({id:'f'+(++n),tipo,cat,desc,pid,valor,venc,pago});
   const DESP=[['Folha e pró-labore',7200,5],['Aluguel',2600,5],['Contabilidade',750,10],['Software jurídico',450,12],['Marketing',1200,15],['Impostos',1600,20]];
   const CT=[['p1',900],['p2',1200],['p4',800],['p5',1500],['p6',1000],['p8',700],['p12',1300],['p14',950],['p17',1100],['p18',850]];
-  const CONS=[3800,4600,3200,5100,4400,3900],LATE=new Set(['p5:-2','p5:-1','p8:-1','p14:0']);
+  const CONS=[4400,5200,3800,5700,5000,4500],LATE=new Set(['p5:-2','p5:-1','p8:-1','p14:0']);
   for(let k=-5;k<=3;k++){
     const d=day=>iso(new Date(NOW.getFullYear(),NOW.getMonth()+k,day)),pg=day=>d(day)<=T?d(day):'';
     DESP.forEach(([c,v,day])=>add('d',c,c,'',v,d(day),pg(day)));
@@ -383,7 +418,11 @@ function upgrade(s){
   if(s.cfg.esc==='Fumegalli Paiva Advocacia')s.cfg.esc='Dra. Alessandra';
   s.tpl.forEach(t=>{t.txt=t.txt.split('escritório {escritorio}').join('escritório da {escritorio}')});
   if(!s.seq||s.seq<500)s.seq=500;
-  s.proc.forEach(p=>{if(p.tel===undefined){const x=b.proc.find(q=>q.id===p.id&&q.num===p.num);p.nome=x?x.nome:'';p.tel=x?x.tel:'';p.wa=x?x.wa:false}});
+  if(!s.cli)s.proc.forEach(p=>{if(p.tel===undefined){const x=b.proc.find(q=>q.id===p.id&&q.num===p.num),c=x&&b.cli.find(k=>k.id===x.cliId);p.nome=c?c.nome.split(' ')[0]:'';p.tel=c?c.tel:'';p.wa=c?c.wa:false}});
+  if(!s.cli){s.cli=[];s.proc.forEach(p=>{const c={id:'c'+(s.cli.length+1),nome:p.nome?`${p.nome} ${(p.cli||'').split(' ').slice(1).join(' ')}`.trim():(p.cli||'Cliente'),cpf:'',tel:p.tel||'',email:'',wa:!!p.wa,obs:''};s.cli.push(c);p.cliId=c.id})}
+  if(!s.parc)s.parc=b.parc;
+  s.proc.forEach(p=>{if(!p.and)p.and=p.mov?[{id:'n'+(++s.seq),dt:p.mov,txt:'Último andamento registrado antes da atualização do sistema.'}]:[];if(p.parc===undefined){p.parc='';p.pct=0}});
+  s.fin.forEach(f=>{if(f.parc===undefined){f.parc='';f.pct=0;f.rep=''}});
   return s;
 }
 
@@ -412,7 +451,7 @@ function przRow(z,chk){
   const meta=z.done||!PECA.has(z.tipo)?'':`<small>interna ${brs(iso(subUteis(pd(z.fatal),2)))}</small>`;
   return `<div class="row prz ${z.done?'done':''}">${chk?`<input type="checkbox" data-done="${z.id}" ${z.done?'checked':''} aria-label="Cumprido">`:`<span class="dot s-${c}"></span>`}
   <div class="when">${brs(z.fatal)}${z.done?`<small>em ${brs(z.done)}</small>`:meta}</div>
-  <div class="grow"><b>${esc(z.tipo)}</b> <span class="tag">${esc(advN(z.resp))}</span><small>${esc(p.cli)} · ${esc(p.acao)} · ${esc(p.num)}</small>${chk&&!z.done&&!PECA.has(z.tipo)?`<button type="button" class="lnk" data-msg="${z.pid}" data-mt="${z.tipo==='Perícia'?'t2':'t3'}" data-date="${z.fatal}">Avisar cliente no WhatsApp</button>`:''}</div>
+  <div class="grow"><b>${esc(z.tipo)}</b> <span class="tag">${esc(advN(z.resp))}</span><small>${esc(cn(p))} · ${esc(p.acao)} · ${esc(p.num)}</small>${chk&&!z.done&&!PECA.has(z.tipo)?`<button type="button" class="lnk" data-msg="${z.pid}" data-mt="${z.tipo==='Perícia'?'t2':'t3'}" data-date="${z.fatal}">Avisar cliente no WhatsApp</button>`:''}</div>
   ${chk?`<span class="dot s-${c}" title="${l}"></span>`:`<small style="flex:none;color:var(--mut)">${l}</small>`}</div>`;
 }
 const bars=(rows,max)=>rows.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${max?v/max*100:0}%"></i><em>${v}</em></div>`).join('');
@@ -430,21 +469,21 @@ function renderPainel(){
   $('#load').innerHTML=load.map(([n,p,z])=>`<div class="bar"><span>${esc(n)}</span><span class="two"><i style="width:${p/mx*100}%"></i><i style="width:${z/mx*100}%"></i></span><em>${p}·${z}</em></div>`).join('');
   const fr=FASES.map(f=>[f,S.proc.filter(p=>p.fase===f).length]);$('#phase').innerHTML=bars(fr,Math.max(...fr.map(r=>r[1])));
   const ar=AREAS.map(f=>[f,ativos().filter(p=>p.area===f).length]);$('#area').innerHTML=bars(ar,Math.max(...ar.map(r=>r[1])));
-  $('#stale').innerHTML=st.length?`<table class="stack"><thead><tr><th>Cliente</th><th>Ação</th><th>Fase</th><th>Responsável</th><th>Parado</th></tr></thead><tbody>${st.sort((a,b)=>a.mov.localeCompare(b.mov)).map(p=>`<tr data-proc="${p.id}"><td>${esc(p.cli)}<small>${esc(p.num)}</small></td><td>${esc(p.acao)}</td><td>${esc(p.fase)}</td><td>${esc(advN(p.resp))}</td><td class="old">${diff(p.mov,T)} dias</td></tr>`).join('')}</tbody></table>`:'<p>Nenhum processo parado. Bom trabalho de controladoria.</p>';
+  $('#stale').innerHTML=st.length?`<table class="stack"><thead><tr><th>Cliente</th><th>Ação</th><th>Fase</th><th>Responsável</th><th>Parado</th></tr></thead><tbody>${st.sort((a,b)=>a.mov.localeCompare(b.mov)).map(p=>`<tr data-proc="${p.id}"><td>${esc(cn(p))}<small>${esc(p.num)}</small></td><td>${esc(p.acao)}</td><td>${esc(p.fase)}</td><td>${esc(advN(p.resp))}</td><td class="old">${diff(p.mov,T)} dias</td></tr>`).join('')}</tbody></table>`:'<p>Nenhum processo parado. Bom trabalho de controladoria.</p>';
 }
 
 let modo='lista';
 function filtrados(){
   const q=$('#fBusca').value.trim().toLowerCase(),a=$('#fArea').value,f=$('#fFase').value,r=$('#fResp').value,s=$('#fStale').checked;
-  return S.proc.filter(p=>(!q||[p.cli,p.num,p.acao,p.reu].join(' ').toLowerCase().includes(q))&&(!a||p.area===a)&&(!f||p.fase===f)&&(!r||p.resp===r)&&(!s||parado(p)));
+  return S.proc.filter(p=>(!q||[cn(p),cliOf(p).cpf,cliOf(p).tel,p.num,p.acao,p.reu].join(' ').toLowerCase().includes(q))&&(!a||p.area===a)&&(!f||p.fase===f)&&(!r||p.resp===r)&&(!s||parado(p)));
 }
 const proxPrz=pid=>abertos().find(z=>z.pid===pid);
 function renderProc(){
   const L=filtrados();$('#procCount').textContent=`${L.length} de ${S.proc.length} processos`;
   if(modo==='lista'){
-    $('#procOut').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Cliente e número</th><th>Ação</th><th>Fase</th><th>Responsável</th><th>Último andamento</th><th>Próximo prazo</th></tr></thead><tbody>${L.map(p=>{const z=proxPrz(p.id),d=p.mov?diff(p.mov,T):null;return `<tr data-proc="${p.id}"><td><b>${esc(p.cli)}</b><small>${esc(p.num)}</small></td><td>${esc(p.acao)}<small>${esc(p.area)} · ${esc(p.reu)}</small></td><td><span class="tag">${esc(p.fase)}</span></td><td>${esc(advN(p.resp))}</td><td class="${parado(p)?'old':''}">${br(p.mov)}${d!==null?`<small>há ${d} dias</small>`:''}</td><td>${z?`${brs(z.fatal)}<small>${esc(z.tipo)}</small>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+    $('#procOut').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Cliente e número</th><th>Ação</th><th>Fase</th><th>Responsável</th><th>Último andamento</th><th>Próximo prazo</th></tr></thead><tbody>${L.map(p=>{const z=proxPrz(p.id),d=p.mov?diff(p.mov,T):null;return `<tr data-proc="${p.id}"><td><b>${esc(cn(p))}</b><small>${esc(p.num)}</small></td><td>${esc(p.acao)}<small>${esc(p.area)} · ${esc(p.reu)}</small></td><td><span class="tag">${esc(p.fase)}</span></td><td>${esc(advN(p.resp))}</td><td class="${parado(p)?'old':''}">${br(p.mov)}<small>${d!==null?`há ${d} dias`:''}${p.and&&p.and[0]?' · '+esc(p.and[0].txt.slice(0,70))+(p.and[0].txt.length>70?'…':''):''}</small></td><td>${z?`${brs(z.fatal)}<small>${esc(z.tipo)}</small>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
   }else{
-    $('#procOut').innerHTML=`<div class="board">${FASES.map(f=>{const c=L.filter(p=>p.fase===f);return `<div class="col"><h3>${f}<span>${c.length}</span></h3>${c.map(p=>`<button class="card" data-proc="${p.id}"><b>${esc(p.cli)} · ${esc(p.acao)}</b><small>${esc(advN(p.resp))} · ${parado(p)?`<span class="old">parado ${diff(p.mov,T)} d</span>`:`andamento ${brs(p.mov)}`}</small></button>`).join('')}</div>`}).join('')}</div>`;
+    $('#procOut').innerHTML=`<div class="board">${FASES.map(f=>{const c=L.filter(p=>p.fase===f);return `<div class="col"><h3>${f}<span>${c.length}</span></h3>${c.map(p=>`<button class="card" data-proc="${p.id}"><b>${esc(cn(p))} · ${esc(p.acao)}</b><small>${esc(advN(p.resp))} · ${parado(p)?`<span class="old">parado ${diff(p.mov,T)} d</span>`:`andamento ${brs(p.mov)}`}</small></button>`).join('')}</div>`}).join('')}</div>`;
   }
 }
 
@@ -489,44 +528,54 @@ function renderPub(){
   $('#uOut').innerHTML=L.map(u=>{const p=procNum(u.num),sg=sugerir(u,p),pb=pubDia(u),fat=sg&&sg.dias?somaUteis(pb,sg.dias):null;
     return `<div class="pub"><div class="steps"><span>disponibilizada <b>${brs(u.dt)}</b></span>→<span>publicada <b>${brs(iso(pb))}</b></span>${fat?`→<span>${sg.dias} dias úteis até <b>${br(iso(fat))}</b></span>`:''}</div>
     <b>${esc(u.trib)} · ${esc(u.org)} · ${esc(u.tipo)}</b> <span class="tag">${esc(advN(u.resp))}</span>
-    <small style="display:block;color:var(--mut)">${p?esc(`${p.cli} · ${p.acao} · ${p.num}`):`<span class="old">Processo ${esc(u.num)} não cadastrado</span>`}</small>
+    <small style="display:block;color:var(--mut)">${p?esc(`${cn(p)} · ${p.acao} · ${p.num}`):`<span class="old">Processo ${esc(u.num)} não cadastrado</span>`}</small>
     <blockquote>${esc(u.txt)}</blockquote>
     <p class="key">${sg?`Sugestão: ${esc(sg.tipo)}${sg.fatal?` em ${br(sg.fatal)}`:''}`:'Sem prazo identificado no texto: confira o teor e dê ciência.'}</p>
     <div class="acts">${u.status==='nova'?`${!p?`<button type="button" class="lnk" data-pnew="${u.id}">Cadastrar processo</button>`:''}${p&&sg?`<button type="button" class="lnk" data-pprz="${u.id}">Conferir e criar prazo</button>`:''}<button type="button" class="lnk" data-pst="${u.id}" data-v="tratada">Marcar como tratada</button><button type="button" class="lnk" data-pst="${u.id}" data-v="descartada">Descartar</button>${p?`<button type="button" class="lnk" data-msg="${p.id}" data-mt="${sg&&sg.tipo==='Perícia'?'t2':'t1'}" data-date="${sg&&sg.fatal||''}">Avisar cliente</button>`:''}`:`<span class="key" style="padding:10px 6px">${u.status==='tratada'?'Tratada':'Descartada'}${u.tdt?` em ${brs(u.tdt)}`:''}${u.zid?' · prazo criado':''}</span><button type="button" class="lnk" data-pst="${u.id}" data-v="nova">Reabrir</button>`}</div></div>`}).join('')||'<p>Nenhuma publicação com esses filtros.</p>';
   $('#uOab').innerHTML=S.adv.map(a=>`<div class="row"><div class="grow"><b>${esc(a.nome)}</b><small>${a.oab?'monitorada':'informe a OAB para monitorar'}</small></div><input style="width:9em;flex:none" data-adv="${a.id}" data-k="oab" value="${esc(a.oab||'')}" placeholder="UF 00.000" aria-label="OAB de ${esc(a.nome)}"></div>`).join('');
 }
+function renderCli(){
+  const q=$('#cBusca').value.trim().toLowerCase(),fl=$('#cFil').value;
+  const rows=S.cli.map(c=>{const ps=S.proc.filter(p=>p.cliId===c.id),at=sum(S.fin.filter(f=>f.tipo==='r'&&finSt(f)==='atraso'&&ps.some(p=>p.id===f.pid)));return{c,ps,at}})
+    .filter(({c,at})=>(!q||[c.nome,c.cpf,c.tel,c.email].join(' ').toLowerCase().includes(q))&&(!fl||(fl==='atraso'?at>0:!(c.wa&&c.tel)))).sort((a,b)=>a.c.nome.localeCompare(b.c.nome));
+  $('#cCount').textContent=`${rows.length} de ${S.cli.length} clientes`;
+  $('#cliOut').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Contato</th><th>Processos</th><th>Financeiro</th></tr></thead><tbody>${rows.map(({c,ps,at})=>`<tr data-cli="${c.id}"><td><b>${esc(c.nome)}</b><small>${esc(c.cpf||'CPF não informado')}</small></td><td>${esc(c.tel||'—')}<small>${c.wa?'WhatsApp autorizado':'sem autorização de WhatsApp'}</small></td><td>${ps.length} processo${ps.length===1?'':'s'}<small>${esc(ps.map(p=>p.acao).join('; '))}</small></td><td class="${at?'old':''}">${at?brl(at)+' em atraso':'em dia'}</td></tr>`).join('')}</tbody></table></div>`;
+}
 function renderFin(){
   const ym=T.slice(0,7),mes=NOW.toLocaleDateString('pt-BR',{month:'long'});
-  const rec=sum(S.fin.filter(f=>f.tipo==='r'&&inM(f.pago,ym))),des=sum(S.fin.filter(f=>f.tipo==='d'&&inM(f.pago,ym))),res=rec-des;
+  const recL=S.fin.filter(f=>f.tipo==='r'&&inM(f.pago,ym)),rec=sum(recL),repM=sumR(recL),des=sum(S.fin.filter(f=>f.tipo==='d'&&inM(f.pago,ym))),res=rec-repM-des;
   const lim=iso(addD(NOW,90)),arec=sum(S.fin.filter(f=>f.tipo==='r'&&!f.pago&&f.venc>=T&&f.venc<=lim));
   const late=S.fin.filter(f=>f.tipo==='r'&&finSt(f)==='atraso').sort((a,b)=>a.venc.localeCompare(b.venc)),lt=sum(late);
   $('#fTitle').textContent=`Resultado de ${mes} até hoje: ${brl0(res)}`;
   $('#fSub').textContent=late.length?`${brl0(lt)} em honorários atrasados, em ${late.length} parcela${late.length>1?'s':''}. Valores do mês contam só o que já foi pago ou recebido.`:'Nenhuma parcela em atraso. Valores do mês contam só o que já foi pago ou recebido.';
-  $('#fFigs').innerHTML=[[brl0(rec),'recebido no mês'],[brl0(des),'despesas pagas no mês'],[brl0(res),'resultado do mês',res<0],[brl0(arec),'a receber em 90 dias'],[brl0(lt),'em atraso',lt>0]]
+  $('#fFigs').innerHTML=[[brl0(rec),'recebido no mês'],[brl0(repM),'repasses a parceiros sobre o recebido'],[brl0(des),'despesas pagas no mês'],[brl0(res),'resultado líquido do mês',res<0],[brl0(arec),'a receber em 90 dias'],[brl0(lt),'em atraso',lt>0]]
     .map(([v,l,a])=>`<div class="fig ${a?'alert':''}"><b>${v}</b><small>${l}</small></div>`).join('');
   const M=[];for(let k=-5;k<=2;k++){const d=new Date(NOW.getFullYear(),NOW.getMonth()+k,1),key=iso(d).slice(0,7),fut=k>0;
-    const pick=t=>sum(S.fin.filter(f=>f.tipo===t&&(fut?(!f.pago&&inM(f.venc,key)):inM(f.pago,key))));
+    const pick=t=>{const L=S.fin.filter(f=>f.tipo===t&&(fut?(!f.pago&&inM(f.venc,key)):inM(f.pago,key)));return sum(L)-(t==='r'?sumR(L):0)};
     M.push({lab:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.',''),r:pick('r'),d:pick('d'),fut})}
   const mx=Math.max(1,...M.flatMap(m=>[m.r,m.d]));
   $('#fChart').innerHTML=M.map(m=>`<div class="mo ${m.fut?'prev':''}"><span>${m.lab}${m.fut?'<small>previsto</small>':''}</span><span class="bb"><i style="width:${m.r/mx*100}%"></i><i style="width:${m.d/mx*100}%"></i></span><span class="${m.r-m.d<0?'neg':'pos'}">${m.r-m.d>=0?'+':''}${brlk(m.r-m.d)}</span></div>`).join('');
-  $('#fLate').innerHTML=late.map(f=>{const p=S.proc.find(x=>x.id===f.pid);return `<div class="row"><span class="dot s-venc"></span><div class="when">${brs(f.venc)}<small>há ${diff(f.venc,T)} dias</small></div><div class="grow"><b>${brl(f.valor)}</b> ${esc(f.desc)}<small>${p?esc((p.nome||p.cli)+' · '+p.acao):''}</small>${p?`<button type="button" class="lnk" data-msg="${p.id}" data-mt="t5" data-date="${f.venc}" data-val="${brl(f.valor)}">Lembrar no WhatsApp</button>`:''}<button type="button" class="lnk" data-pay="${f.id}">Dar baixa</button></div></div>`}).join('')||'<p>Nenhuma parcela em atraso.</p>';
+  $('#fLate').innerHTML=late.map(f=>{const p=S.proc.find(x=>x.id===f.pid);return `<div class="row"><span class="dot s-venc"></span><div class="when">${brs(f.venc)}<small>há ${diff(f.venc,T)} dias</small></div><div class="grow"><b>${brl(f.valor)}</b> ${esc(f.desc)}<small>${p?esc((cn(p))+' · '+p.acao):''}</small>${p?`<button type="button" class="lnk" data-msg="${p.id}" data-mt="t5" data-date="${f.venc}" data-val="${brl(f.valor)}">Lembrar no WhatsApp</button>`:''}<button type="button" class="lnk" data-pay="${f.id}">Dar baixa</button></div></div>`}).join('')||'<p>Nenhuma parcela em atraso.</p>';
   const ini=iso(new Date(NOW.getFullYear(),NOW.getMonth()-5,1)),cat=CATR.map(c=>[c,sum(S.fin.filter(f=>f.tipo==='r'&&f.cat===c&&f.pago>=ini))]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]),cm=Math.max(1,...cat.map(r=>r[1]));
   $('#fCat').innerHTML=cat.map(([n,v])=>`<div class="bar" style="grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em"><span>${esc(n)}</span><i style="width:${v/cm*100}%"></i><em>${brlk(v)}</em></div>`).join('');
+  $('#fParc').innerHTML=S.parc.map(x=>{const dev=S.fin.filter(f=>f.tipo==='r'&&f.parc===x.id&&f.pago&&!f.rep),v=sumR(dev),pm=sumR(S.fin.filter(f=>f.parc===x.id&&inM(f.rep,ym))),np=S.proc.filter(p=>p.parc===x.id).length,uso=np||S.fin.some(f=>f.parc===x.id);
+    return `<div class="tpl"><div class="inl" style="margin:0;grid-template-columns:minmax(0,1fr) minmax(0,7em) minmax(0,5em)"><label>Nome<input data-parc="${x.id}" data-k="nome" value="${esc(x.nome)}"></label><label>OAB<input data-parc="${x.id}" data-k="oab" value="${esc(x.oab||'')}" placeholder="UF 00.000"></label><label>% padrão<input type="number" min="0" max="100" step="0.5" data-parc="${x.id}" data-k="pct" value="${x.pct}"></label></div>
+    <p style="margin:8px 0 0">${np} processo${np===1?'':'s'} · a repassar <b>${brl(v)}</b> · repassado no mês ${brl(pm)}</p>${v?`<button type="button" class="lnk" data-rep="${x.id}">Registrar repasse de ${brl(v)}</button>`:''}${uso?'':`<button type="button" class="lnk" data-pdel="${x.id}">Excluir</button>`}</div>`}).join('')||'<p class="key">Nenhum parceiro cadastrado.</p>';
   renderFinList();
 }
 function renderFinList(){
   const m=$('#lMes').value,t=$('#lTipo').value,st=$('#lSit').value;
   const L=S.fin.filter(f=>(!m||inM(f.venc,m))&&(!t||f.tipo===t)&&(!st||finSt(f)===st)).sort((a,b)=>a.venc.localeCompare(b.venc)||a.tipo.localeCompare(b.tipo));
   const r=sum(L.filter(f=>f.tipo==='r')),d=sum(L.filter(f=>f.tipo==='d'));
-  $('#fOut').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th></tr></thead><tbody>${L.map(f=>{const p=S.proc.find(x=>x.id===f.pid),s=finSt(f);return `<tr data-fin="${f.id}"><td>${br(f.venc)}</td><td>${esc(f.desc)}<small>${p?esc(p.cli+' · '+p.acao):''}</small></td><td>${esc(f.cat)}</td><td class="num ${f.tipo==='d'?'neg':'pos'}">${f.tipo==='d'?'−':''}${brl(f.valor)}</td><td>${s==='pago'?`pago em ${brs(f.pago)}`:`<span class="${s==='atraso'?'old':''}">${s==='atraso'?'em atraso':'a vencer'}</span> <button type="button" class="lnk" data-pay="${f.id}">Dar baixa</button>`}</td></tr>`}).join('')}</tbody></table></div>
-  <div class="tot"><span class="pos">Receitas ${brl(r)}</span><span class="neg">Despesas ${brl(d)}</span><span>Saldo ${brl(r-d)}</span><span style="font-weight:400;color:var(--mut)">${L.length} lançamentos</span></div>`;
+  $('#fOut').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th></tr></thead><tbody>${L.map(f=>{const p=S.proc.find(x=>x.id===f.pid),s=finSt(f);return `<tr data-fin="${f.id}"><td>${br(f.venc)}</td><td>${esc(f.desc)}<small>${p?esc(cn(p)+' · '+p.acao):''}</small></td><td>${esc(f.cat)}</td><td class="num ${f.tipo==='d'?'neg':'pos'}">${f.tipo==='d'?'−':''}${brl(f.valor)}${f.parc?`<small>${esc(parcN(f.parc))} ${String(f.pct).replace('.',',')}%: ${brl(rv(f))}${f.rep?' · repassado':''}</small>`:''}</td><td>${s==='pago'?`pago em ${brs(f.pago)}`:`<span class="${s==='atraso'?'old':''}">${s==='atraso'?'em atraso':'a vencer'}</span> <button type="button" class="lnk" data-pay="${f.id}">Dar baixa</button>`}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="tot"><span class="pos">Receitas ${brl(r)}</span><span>Repasses ${brl(sumR(L))}</span><span class="neg">Despesas ${brl(d)}</span><span>Saldo ${brl(r-sumR(L)-d)}</span><span style="font-weight:400;color:var(--mut)">${L.length} lançamentos</span></div>`;
 }
 function renderMsg(){
   $('#tplOut').innerHTML=S.tpl.map(t=>`<div class="tpl"><label>Nome do modelo<input data-tpl="${t.id}" data-k="nome" value="${esc(t.nome)}"></label><label>Texto<textarea data-tpl="${t.id}" data-k="txt">${esc(t.txt)}</textarea></label><button type="button" class="lnk" data-msg="" data-mt="${t.id}">Usar</button><button type="button" class="lnk" data-tdel="${t.id}">Excluir</button></div>`).join('');
   const lg=S.log.slice(-15).reverse();
-  $('#logOut').innerHTML=lg.length?lg.map(l=>{const p=S.proc.find(x=>x.id===l.pid);return `<div class="row"><div class="when">${brs(l.dt)}</div><div class="grow"><b>${esc(p?(p.nome||p.cli):'—')}</b> <span class="tag">${esc(l.tpl)}</span><small>${esc(l.txt.slice(0,110))}${l.txt.length>110?'…':''}</small></div></div>`}).join('')+'<p class="key">Registra quando a mensagem foi aberta no WhatsApp. Confirme o envio no próprio aplicativo.</p>':'<p class="key">Nenhum contato ainda. Cada mensagem aberta no WhatsApp fica registrada aqui, com o texto.</p>';
-  const no=ativos().filter(p=>!p.wa||!p.tel);
-  $('#noWa').innerHTML=no.map(p=>`<div class="row"><div class="grow"><b>${esc(p.nome||p.cli)}</b><small>${esc(p.acao)} · ${!p.tel?'sem número':'sem autorização'}</small></div><button type="button" class="lnk" data-proc="${p.id}">Abrir ficha</button></div>`).join('')||'<p>Todos os clientes ativos podem receber mensagens.</p>';
+  $('#logOut').innerHTML=lg.length?lg.map(l=>{const p=S.proc.find(x=>x.id===l.pid);return `<div class="row"><div class="when">${brs(l.dt)}</div><div class="grow"><b>${esc(p?(cn(p)):'—')}</b> <span class="tag">${esc(l.tpl)}</span><small>${esc(l.txt.slice(0,110))}${l.txt.length>110?'…':''}</small></div></div>`}).join('')+'<p class="key">Registra quando a mensagem foi aberta no WhatsApp. Confirme o envio no próprio aplicativo.</p>':'<p class="key">Nenhum contato ainda. Cada mensagem aberta no WhatsApp fica registrada aqui, com o texto.</p>';
+  const no=S.cli.filter(c=>(!c.wa||!c.tel)&&ativos().some(p=>p.cliId===c.id));
+  $('#noWa').innerHTML=no.map(c=>`<div class="row"><div class="grow"><b>${esc(c.nome)}</b><small>${!c.tel?'sem número':'sem autorização'}</small></div><button type="button" class="lnk" data-cli="${c.id}">Abrir ficha</button></div>`).join('')||'<p>Todos os clientes ativos podem receber mensagens.</p>';
   if(document.activeElement!==$('#cfgEsc'))$('#cfgEsc').value=S.cfg.esc;
   $('#hSub').textContent=`${S.cfg.esc} · processos, prazos, financeiro e controladoria · protótipo`;
 }
@@ -544,34 +593,51 @@ function render(){fillSelects();
   const ms=[...new Set(S.fin.map(f=>f.venc.slice(0,7)))].sort(),lv=$('#lMes').value;
   $('#lMes').innerHTML='<option value="">Todos os meses</option>'+ms.map(m=>`<option value="${m}">${pd(m+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`).join('');
   $('#lMes').value=lMesInit?lv:T.slice(0,7);lMesInit=true;
-  renderPainel();renderProc();renderPrz();renderPub();renderMetas();renderFin();renderMsg()}
+  renderPainel();renderCli();renderProc();renderPrz();renderPub();renderMetas();renderFin();renderMsg()}
 
 // navegação por hash
-const VIEWS=['painel','processos','prazos','publicacoes','financeiro','mensagens','metas'];
+const VIEWS=['painel','clientes','processos','prazos','publicacoes','financeiro','mensagens','metas'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v))}
 addEventListener('hashchange',route);
 
 // processo: abrir, salvar, excluir
 let editId=null;
-function openProc(id){
-  editId=id;const p=id?S.proc.find(x=>x.id===id):{area:AREAS[0],fase:'Distribuído',resp:S.adv[0]?.id,dist:T,mov:T};
+function cliOpts(sel){$('#pCli').innerHTML='<option value="">Escolha o cliente</option>'+opts([...S.cli].sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>[c.id,c.cpf?`${c.nome} · ${c.cpf}`:c.nome]))+'<option value="__new">+ Cadastrar novo cliente</option>';$('#pCli').value=sel||''}
+function openProc(id,pre){
+  editId=id;const p=id?S.proc.find(x=>x.id===id):{area:AREAS[0],fase:'Distribuído',resp:S.adv[0]?.id,dist:T,mov:T,parc:'',pct:'',...pre};
   $('#dProcT').textContent=id?'Editar processo':'Novo processo';
-  [['pNum','num'],['pCli','cli'],['pReu','reu'],['pArea','area'],['pAcao','acao'],['pOrg','org'],['pFase','fase'],['pResp','resp'],['pDist','dist'],['pMov','mov'],['pNome','nome'],['pTel','tel']].forEach(([e,k])=>$('#'+e).value=p[k]||'');$('#pWa').checked=!!p.wa;
+  cliOpts(p.cliId);
+  $('#pParc').innerHTML='<option value="">Sem parceria</option>'+opts(S.parc.map(x=>[x.id,x.nome]));
+  [['pNum','num'],['pReu','reu'],['pArea','area'],['pAcao','acao'],['pOrg','org'],['pFase','fase'],['pResp','resp'],['pDist','dist'],['pMov','mov'],['pParc','parc'],['pPct','pct']].forEach(([e,k])=>$('#'+e).value=p[k]??'');
+  if(!p.parc)$('#pPct').value='';
   $('#pDel').style.display=id?'':'none';
-  const zs=id?S.prz.filter(z=>z.pid===id).sort((a,b)=>b.fatal.localeCompare(a.fatal)):[];
-  $('#pPrz').innerHTML=id?`<h3 style="margin:8px 0">Prazos deste processo</h3>${zs.map(z=>przRow(z)).join('')||'<p class="key">Nenhum prazo.</p>'}<button type="button" class="lnk" data-new="prz" data-pid="${id}">Adicionar prazo</button><button type="button" class="lnk" data-msg="${id}" data-mt="t1">Mensagem no WhatsApp</button>`:'';
-  $('#dProc').showModal();
+  renderProcExtra();
+  $$('dialog[open]').forEach(d=>d.close());$('#dProc').showModal();
 }
+function renderProcExtra(){
+  const id=editId;if(!id){$('#pPrz').innerHTML='';return}
+  const p=S.proc.find(x=>x.id===id);if(!p)return;
+  const zs=S.prz.filter(z=>z.pid===id).sort((a,b)=>b.fatal.localeCompare(a.fatal)),c=cliOf(p);
+  $('#pPrz').innerHTML=`<p class="key" style="margin:0">Cliente: <b>${esc(c.nome)}</b>${c.tel?` · ${esc(c.tel)}`:''} <button type="button" class="lnk" data-cli="${esc(p.cliId||'')}">Abrir ficha do cliente</button></p>
+  <h3 style="margin:12px 0 8px">Andamentos</h3>
+  <div class="inl" style="grid-template-columns:minmax(0,10em) minmax(0,1fr);margin:0 0 8px"><label>Data<input type="date" id="aDt" value="${T}"></label><label>O que aconteceu<textarea id="aTx" style="min-height:70px" placeholder="Ex.: juntado laudo; liguei para o cliente; protocolado recurso"></textarea></label></div>
+  <button type="button" class="pri" id="aAdd">Adicionar andamento</button>
+  ${(p.and||[]).map(a=>`<div class="row"><div class="when">${brs(a.dt)}</div><div class="grow" style="white-space:pre-wrap">${esc(a.txt)}</div><button type="button" class="lnk" data-anddel="${a.id}">Excluir</button></div>`).join('')||'<p class="key">Nenhum andamento registrado.</p>'}
+  <h3 style="margin:16px 0 8px">Prazos deste processo</h3>${zs.map(z=>przRow(z)).join('')||'<p class="key">Nenhum prazo.</p>'}<button type="button" class="lnk" data-new="prz" data-pid="${id}">Adicionar prazo</button><button type="button" class="lnk" data-msg="${id}" data-mt="t1">Mensagem no WhatsApp</button>`;
+}
+$('#pCli').addEventListener('change',()=>{if($('#pCli').value==='__new')openCli(null,true)});
+$('#pParc').addEventListener('change',()=>{const x=S.parc.find(q=>q.id===$('#pParc').value);$('#pPct').value=x?x.pct:''});
 $('#fProc').onsubmit=e=>{e.preventDefault();
-  const o={num:$('#pNum').value.trim(),cli:$('#pCli').value.trim(),reu:$('#pReu').value.trim(),area:$('#pArea').value,acao:$('#pAcao').value.trim(),org:$('#pOrg').value.trim(),fase:$('#pFase').value,resp:$('#pResp').value,dist:$('#pDist').value,mov:$('#pMov').value,nome:$('#pNome').value.trim(),tel:$('#pTel').value.trim(),wa:$('#pWa').checked};
-  if(editId){snap('Processo atualizado.');Object.assign(S.proc.find(p=>p.id===editId),o)}else{snap('Processo criado.');S.proc.unshift({id:'p'+(++S.seq),...o})}
+  const cid=$('#pCli').value;if(!cid||cid==='__new'){$('#pCli').focus();return}
+  const pc=$('#pParc').value,o={num:$('#pNum').value.trim(),cliId:cid,reu:$('#pReu').value.trim(),area:$('#pArea').value,acao:$('#pAcao').value.trim(),org:$('#pOrg').value.trim(),fase:$('#pFase').value,resp:$('#pResp').value,dist:$('#pDist').value,mov:$('#pMov').value,parc:pc,pct:pc?Math.max(0,Math.min(100,parseFloat($('#pPct').value)||0)):0};
+  if(editId){snap('Processo atualizado.');Object.assign(S.proc.find(p=>p.id===editId),o)}else{snap('Processo criado.');S.proc.unshift({id:'p'+(++S.seq),...o,and:[]})}
   $('#dProc').close();commit()};
 $('#pDel').onclick=()=>{snap('Processo e prazos excluídos.');S.proc=S.proc.filter(p=>p.id!==editId);S.prz=S.prz.filter(z=>z.pid!==editId);$('#dProc').close();commit()};
 
 // prazo: novo com calculadora
 let pendPub=null;
 function openPrz(pid,pre){
-  $('#zProc').innerHTML=opts(ativos().map(p=>[p.id,`${p.cli} · ${p.acao} · ${p.num}`]));
+  $('#zProc').innerHTML=opts(ativos().map(p=>[p.id,`${cn(p)} · ${p.acao} · ${p.num}`]));
   if(pid)$('#zProc').value=pid;
   const p=S.proc.find(x=>x.id===$('#zProc').value);if(p)$('#zRs').value=p.resp;
   $('#zTp').value=TIPOS[0][0];$('#zIni').value=T;$('#zDias').value=TIPOS[0][2];$('#zCont').value='u';calc();
@@ -594,8 +660,31 @@ function calc(){
 $('#zTp').addEventListener('change',()=>{const t=TIPOS.find(x=>x[0]===$('#zTp').value);$('#zDias').value=t[2]||'';$('#zCont').value=t[0].includes('INSS')?'c':'u';if(t[2])calc();else $('#zCalc').textContent='Ato com data marcada: informe a data em "Data fatal".'});
 $('#zProc').addEventListener('change',()=>{const p=S.proc.find(x=>x.id===$('#zProc').value);if(p)$('#zRs').value=p.resp});
 $('#fPrz').onsubmit=e=>{e.preventDefault();snap('Prazo criado.');const zid='z'+(++S.seq);S.prz.push({id:zid,pid:$('#zProc').value,tipo:$('#zTp').value,fatal:$('#zFatal').value,resp:$('#zRs').value,done:''});
-  const u=pendPub&&S.pub.find(x=>x.id===pendPub);if(u){u.status='tratada';u.tdt=T;u.zid=zid;const p=procNum(u.num);if(p&&(!p.mov||p.mov<u.dt))p.mov=u.dt}
+  const u=pendPub&&S.pub.find(x=>x.id===pendPub);if(u){u.status='tratada';u.tdt=T;u.zid=zid;pubAnd(u);const p=procNum(u.num);if(p&&(!p.mov||p.mov<u.dt))p.mov=u.dt}
   pendPub=null;$('#dPrz').close();commit()};
+
+let cliId=null,cliFromProc=false;
+function openCli(id,fromProc){
+  cliId=id;cliFromProc=!!fromProc;const c=id?S.cli.find(x=>x.id===id):{nome:'',cpf:'',tel:'',email:'',wa:false,obs:''};if(!c)return;
+  $('#dCliT').textContent=id?'Ficha do cliente':'Novo cliente';
+  $('#cNome').value=c.nome;$('#cCpf').value=c.cpf||'';$('#cTel').value=c.tel||'';$('#cMail').value=c.email||'';$('#cWa').checked=!!c.wa;$('#cObs').value=c.obs||'';
+  const ps=id?S.proc.filter(p=>p.cliId===id):[],fs=S.fin.filter(f=>f.tipo==='r'&&ps.some(p=>p.id===f.pid));
+  $('#cDel').style.display=id&&!ps.length?'':'none';
+  $('#cExtra').innerHTML=id?`<h3 style="margin:8px 0">Processos</h3>${ps.map(p=>`<div class="row"><div class="grow"><b>${esc(p.acao)}</b> <span class="tag">${esc(p.fase)}</span><small>${esc(p.num)} · ${esc(advN(p.resp))}</small></div><button type="button" class="lnk" data-proc="${p.id}">Abrir</button></div>`).join('')||'<p class="key">Nenhum processo.</p>'}
+  <button type="button" class="lnk" data-newproc="${id}">Novo processo para este cliente</button>
+  <h3 style="margin:16px 0 8px">Financeiro</h3><p style="margin:0">Recebido ${brl(sum(fs.filter(f=>f.pago)))} · a vencer ${brl(sum(fs.filter(f=>finSt(f)==='aberto')))} · <span class="${fs.some(f=>finSt(f)==='atraso')?'old':''}">em atraso ${brl(sum(fs.filter(f=>finSt(f)==='atraso')))}</span></p>`:'';
+  if(!fromProc)$$('dialog[open]').forEach(d=>d.close());
+  $('#dCli').showModal();
+}
+$('#fCli').onsubmit=e=>{e.preventDefault();
+  const o={nome:$('#cNome').value.trim(),cpf:$('#cCpf').value.trim(),tel:$('#cTel').value.trim(),email:$('#cMail').value.trim(),wa:$('#cWa').checked,obs:$('#cObs').value.trim()};if(!o.nome)return;
+  let id=cliId;if(id){snap('Cliente atualizado.');Object.assign(S.cli.find(c=>c.id===id),o)}else{snap('Cliente cadastrado.');id='c'+(++S.seq);S.cli.push({id,...o})}
+  const back=cliFromProc&&$('#dProc').open;$('#dCli').close();commit();if(back){cliOpts(id);renderProcExtra()}};
+$('#dCli').addEventListener('close',()=>{if($('#pCli').value==='__new')$('#pCli').value=''});
+$('#cDel').onclick=()=>{snap('Cliente excluído.');S.cli=S.cli.filter(c=>c.id!==cliId);$('#dCli').close();commit()};
+['#cBusca','#cFil'].forEach(id=>$(id).addEventListener('input',renderCli));
+$('#parcAdd').onclick=()=>{snap('Parceiro adicionado.');S.parc.push({id:'pa'+(++S.seq),nome:'Novo parceiro',oab:'',pct:30});commit()};
+const pubAnd=u=>{const p=procNum(u.num);if(p&&!(p.and||[]).some(a=>a.src===u.id)){(p.and=p.and||[]).push({id:'n'+(++S.seq),dt:u.dt,txt:`Publicação no DJEN (${u.trib}, ${u.org}): ${u.txt}`,src:u.id});p.and.sort((a,b)=>b.dt.localeCompare(a.dt))}};
 
 let finId=null;
 const catOpts=()=>{const v=$('#nCat').value;$('#nCat').innerHTML=opts($('#nTipo').value==='r'?CATR:CATD);if(v)$('#nCat').value=v;if(!$('#nCat').value)$('#nCat').selectedIndex=0};
@@ -603,25 +692,29 @@ function openFin(id){
   finId=id;const f=id?S.fin.find(x=>x.id===id):{tipo:'r',cat:CATR[0],desc:'',pid:'',valor:'',venc:T,pago:''};
   $('#dFinT').textContent=id?'Editar lançamento':'Novo lançamento';
   $('#nTipo').value=f.tipo;$('#nCat').innerHTML='';catOpts();$('#nCat').value=f.cat;
-  $('#nProc').innerHTML='<option value="">Sem processo</option>'+opts(S.proc.map(p=>[p.id,`${p.cli} · ${p.acao}`]));
+  $('#nProc').innerHTML='<option value="">Sem processo</option>'+opts(S.proc.map(p=>[p.id,`${cn(p)} · ${p.acao}`]));
+  $('#nPc').innerHTML='<option value="">Sem parceria</option>'+opts(S.parc.map(x=>[x.id,x.nome]));$('#nPc').value=f.parc||'';$('#nPct').value=f.parc?f.pct:'';$('#nRep').value=f.rep||'';onlyR();
   $('#nProc').value=f.pid||'';$('#nDesc').value=f.desc;$('#nVal').value=f.valor;$('#nVenc').value=f.venc;$('#nPago').value=f.pago||'';$('#nParc').value=1;
   $('#nParcL').style.display=id?'none':'';$('#nDel').style.display=id?'':'none';
   $('#dFin').showModal();
 }
-$('#nTipo').addEventListener('change',()=>{$('#nCat').innerHTML='';catOpts()});
+const onlyR=()=>$$('.onlyR').forEach(l=>l.style.display=$('#nTipo').value==='r'?'':'none');
+$('#nTipo').addEventListener('change',()=>{$('#nCat').innerHTML='';catOpts();onlyR()});
+$('#nProc').addEventListener('change',()=>{if(finId)return;const p=S.proc.find(x=>x.id===$('#nProc').value);$('#nPc').value=p&&p.parc||'';$('#nPct').value=p&&p.parc?p.pct:''});
+$('#nPc').addEventListener('change',()=>{const x=S.parc.find(q=>q.id===$('#nPc').value);$('#nPct').value=x?x.pct:''});
 $('#fFin').onsubmit=e=>{e.preventDefault();
-  const o={tipo:$('#nTipo').value,cat:$('#nCat').value,desc:$('#nDesc').value.trim(),pid:$('#nProc').value,valor:Math.round(parseFloat($('#nVal').value)*100)/100||0,venc:$('#nVenc').value,pago:$('#nPago').value};
+  const pc=$('#nTipo').value==='r'?$('#nPc').value:'',o={parc:pc,pct:pc?Math.max(0,Math.min(100,parseFloat($('#nPct').value)||0)):0,rep:pc?$('#nRep').value:'',tipo:$('#nTipo').value,cat:$('#nCat').value,desc:$('#nDesc').value.trim(),pid:$('#nProc').value,valor:Math.round(parseFloat($('#nVal').value)*100)/100||0,venc:$('#nVenc').value,pago:$('#nPago').value};
   if(finId){snap('Lançamento atualizado.');Object.assign(S.fin.find(f=>f.id===finId),o)}
   else{const n=Math.max(1,Math.min(60,parseInt($('#nParc').value,10)||1)),v=pd(o.venc);snap(n>1?`${n} parcelas lançadas.`:'Lançamento criado.');
     for(let i=0;i<n;i++){const d=new Date(v.getFullYear(),v.getMonth()+i,1),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(v.getDate(),last));
-      S.fin.push({...o,id:'f'+(++S.seq),desc:n>1?`${o.desc} (${i+1}/${n})`:o.desc,venc:iso(d),pago:i===0?o.pago:''})}}
+      S.fin.push({...o,id:'f'+(++S.seq),desc:n>1?`${o.desc} (${i+1}/${n})`:o.desc,venc:iso(d),pago:i===0?o.pago:'',rep:i===0?o.rep:''})}}
   $('#dFin').close();commit()};
 $('#nDel').onclick=()=>{snap('Lançamento excluído.');S.fin=S.fin.filter(f=>f.id!==finId);$('#dFin').close();commit()};
 ['#lMes','#lTipo','#lSit'].forEach(id=>$(id).addEventListener('input',renderFinList));
 
 let mEdited=false;
 function openMsg(pid,tpl,date,val){
-  $('#mProc').innerHTML=opts(S.proc.map(p=>[p.id,`${p.nome||p.cli} · ${p.acao}`]));
+  $('#mProc').innerHTML=opts(S.proc.map(p=>[p.id,`${cn(p)} · ${p.acao}`]));
   $('#mTpl').innerHTML=opts(S.tpl.map(t=>[t.id,t.nome]));
   if(pid)$('#mProc').value=pid;if(tpl&&S.tpl.some(t=>t.id===tpl))$('#mTpl').value=tpl;
   $('#mData').value=date||'';$('#mVal').value=val||'';$('#mDet').value='';mEdited=false;compose();
@@ -629,14 +722,14 @@ function openMsg(pid,tpl,date,val){
 }
 function compose(){
   const p=S.proc.find(x=>x.id===$('#mProc').value),t=S.tpl.find(x=>x.id===$('#mTpl').value);
-  if(!mEdited&&p&&t){const dt=$('#mData').value,v={nome:p.nome||'',acao:p.acao||'',data:dt?pd(dt).toLocaleDateString('pt-BR',dt>=T?{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}:{day:'2-digit',month:'2-digit',year:'numeric'}):'{data}',valor:$('#mVal').value||'{valor}',detalhe:$('#mDet').value||'{detalhe}',escritorio:S.cfg.esc};
+  if(!mEdited&&p&&t){const dt=$('#mData').value,v={nome:cn(p).split(' ')[0],acao:p.acao||'',data:dt?pd(dt).toLocaleDateString('pt-BR',dt>=T?{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}:{day:'2-digit',month:'2-digit',year:'numeric'}):'{data}',valor:$('#mVal').value||'{valor}',detalhe:$('#mDet').value||'{detalhe}',escritorio:S.cfg.esc};
     $('#mTxt').value=t.txt.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m)}
   waLink();
 }
 function waLink(){
-  const p=S.proc.find(x=>x.id===$('#mProc').value),dig=(p?.tel||'').replace(/\D/g,''),num=dig.startsWith('55')&&dig.length>11?dig:'55'+dig,ok=!!p&&p.wa&&dig.length>=10,pend=/\{\w+\}/.test($('#mTxt').value);
+  const p=S.proc.find(x=>x.id===$('#mProc').value),dig=(p?cliOf(p).tel:'').replace(/\D/g,''),num=dig.startsWith('55')&&dig.length>11?dig:'55'+dig,ok=!!p&&cliOf(p).wa&&dig.length>=10,pend=/\{\w+\}/.test($('#mTxt').value);
   $('#mGo').style.display=ok?'':'none';$('#mGo').href=ok?`https://wa.me/${num}?text=${encodeURIComponent($('#mTxt').value)}`:'#';
-  $('#mInfo').textContent=!p?'':!p.wa?'Este cliente não tem autorização registrada para contato por WhatsApp. Atualize a ficha do processo antes de enviar.':dig.length<10?'Cadastre o número de WhatsApp do cliente na ficha do processo.':pend?'Ainda há campos entre chaves no texto: preencha data, valor ou detalhe antes de enviar.':`Vai abrir o WhatsApp para ${p.tel}. Confira o texto e envie por lá.`;
+  $('#mInfo').textContent=!p?'':!cliOf(p).wa?'Este cliente não tem autorização registrada para contato por WhatsApp. Atualize a ficha do cliente antes de enviar.':dig.length<10?'Cadastre o número de WhatsApp na ficha do cliente.':pend?'Ainda há campos entre chaves no texto: preencha data, valor ou detalhe antes de enviar.':`Vai abrir o WhatsApp para ${cliOf(p).tel}. Confira o texto e envie por lá.`;
 }
 ['#mProc','#mTpl','#mData','#mVal','#mDet'].forEach(id=>$(id).addEventListener('input',()=>{mEdited=false;compose()}));
 $('#mTxt').addEventListener('input',()=>{mEdited=true;waLink()});
@@ -646,10 +739,17 @@ $('#cfgEsc').addEventListener('change',()=>{S.cfg.esc=$('#cfgEsc').value.trim()|
 
 // cliques gerais
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-proc],[data-new],[data-go],[data-close],[data-msg],[data-pay],[data-fin],[data-tdel],[data-pst],[data-pprz],[data-pnew]');if(!t)return;
-  if(t.dataset.pst){const u=S.pub.find(x=>x.id===t.dataset.pst);snap(t.dataset.v==='nova'?'Publicação reaberta.':t.dataset.v==='tratada'?'Publicação marcada como tratada.':'Publicação descartada.');u.status=t.dataset.v;u.tdt=t.dataset.v==='nova'?'':T;return commit()}
+  const t=e.target.closest('[data-proc],[data-new],[data-go],[data-close],[data-msg],[data-pay],[data-fin],[data-tdel],[data-pst],[data-pprz],[data-pnew],[data-cli],[data-newcli],[data-newproc],[data-rep],[data-pdel],[data-anddel],#aAdd');if(!t)return;
+  if(t.id==='aAdd'){const p=S.proc.find(x=>x.id===editId),tx=$('#aTx').value.trim(),dt=$('#aDt').value||T;if(!p)return;if(!tx)return $('#aTx').focus();snap('Andamento registrado.');(p.and=p.and||[]).push({id:'n'+(++S.seq),dt,txt:tx});p.and.sort((a,b)=>b.dt.localeCompare(a.dt));if(!p.mov||dt>p.mov){p.mov=dt;$('#pMov').value=dt}commit();return renderProcExtra()}
+  if(t.dataset.anddel){const p=S.proc.find(x=>x.id===editId);snap('Andamento excluído.');p.and=p.and.filter(a=>a.id!==t.dataset.anddel);commit();return renderProcExtra()}
+  if(t.dataset.newcli!==undefined)return openCli(null);
+  if(t.dataset.cli!==undefined){if(!t.dataset.cli)return;return openCli(t.dataset.cli)}
+  if(t.dataset.newproc)return openProc(null,{cliId:t.dataset.newproc});
+  if(t.dataset.rep){snap('Repasse registrado.');S.fin.filter(f=>f.tipo==='r'&&f.parc===t.dataset.rep&&f.pago&&!f.rep).forEach(f=>f.rep=T);return commit()}
+  if(t.dataset.pdel){snap('Parceiro excluído.');S.parc=S.parc.filter(x=>x.id!==t.dataset.pdel);return commit()}
+  if(t.dataset.pst){const u=S.pub.find(x=>x.id===t.dataset.pst);snap(t.dataset.v==='nova'?'Publicação reaberta.':t.dataset.v==='tratada'?'Publicação marcada como tratada.':'Publicação descartada.');u.status=t.dataset.v;u.tdt=t.dataset.v==='nova'?'':T;if(t.dataset.v==='tratada')pubAnd(u);return commit()}
   if(t.dataset.pprz){const u=S.pub.find(x=>x.id===t.dataset.pprz),p=procNum(u.num),sg=sugerir(u,p);return openPrz(p.id,{...sg,ini:iso(pubDia(u)),pub:u.id})}
-  if(t.dataset.pnew){const u=S.pub.find(x=>x.id===t.dataset.pnew);openProc(null);$('#pNum').value=u.num;$('#pResp').value=u.resp;$('#pOrg').value=u.org;$('#pMov').value=u.dt;return}
+  if(t.dataset.pnew){const u=S.pub.find(x=>x.id===t.dataset.pnew);openProc(null,{});$('#pNum').value=u.num;$('#pResp').value=u.resp;$('#pOrg').value=u.org;$('#pMov').value=u.dt;return}
   if(t.dataset.msg!==undefined)return openMsg(t.dataset.msg,t.dataset.mt,t.dataset.date,t.dataset.val);
   if(t.dataset.pay){const f=S.fin.find(x=>x.id===t.dataset.pay);snap('Baixa registrada.');f.pago=T;return commit()}
   if(t.dataset.fin)return openFin(t.dataset.fin);
@@ -663,6 +763,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.done){const z=S.prz.find(x=>x.id===t.dataset.done);snap(t.checked?'Prazo baixado como cumprido.':'Baixa desfeita.');z.done=t.checked?T:'';if(t.checked){const p=S.proc.find(x=>x.id===z.pid);if(p)p.mov=T}commit()}
   if(t.dataset.tpl&&t.dataset.k){const x=S.tpl.find(q=>q.id===t.dataset.tpl);if(x){x[t.dataset.k]=t.value;save()}return}
+  if(t.dataset.parc&&t.dataset.k){const x=S.parc.find(q=>q.id===t.dataset.parc);if(x){x[t.dataset.k]=t.dataset.k==='pct'?Math.max(0,Math.min(100,parseFloat(t.value)||0)):t.value.trim()||x[t.dataset.k];save();render()}return}
   if(t.dataset.adv){const a=S.adv.find(x=>x.id===t.dataset.adv);snap('Equipe atualizada.');a[t.dataset.k]=t.type==='number'?Math.max(0,+t.value||0):t.value.trim()||a[t.dataset.k];commit()}
 });
 ['#uResp','#uSt'].forEach(id=>$(id).addEventListener('input',renderPub));
@@ -672,7 +773,7 @@ $('#vLista').onclick=()=>{modo='lista';$('#vLista').classList.add('on');$('#vQua
 $('#vQuadro').onclick=()=>{modo='quadro';$('#vQuadro').classList.add('on');$('#vLista').classList.remove('on');renderProc()};
 $('#csv').onclick=()=>{
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-  const txt=[['Número','Cliente','Parte contrária','Área','Ação','Órgão','Fase','Responsável','Distribuição','Último andamento'].join(';'),...filtrados().map(p=>[p.num,p.cli,p.reu,p.area,p.acao,p.org,p.fase,advN(p.resp),br(p.dist),br(p.mov)].map(q).join(';'))].join('\n');
+  const txt=[['Número','Cliente','Parte contrária','Área','Ação','Órgão','Fase','Responsável','Distribuição','Último andamento'].join(';'),...filtrados().map(p=>[p.num,cn(p),p.reu,p.area,p.acao,p.org,p.fase,advN(p.resp),br(p.dist),br(p.mov)].map(q).join(';'))].join('\n');
   navigator.clipboard.writeText(txt).then(()=>info('CSV copiado. Cole no Excel ou no Google Sheets.'),()=>info('O navegador bloqueou a cópia.'));
 };
 $('#uBusca').onclick=()=>info('No protótipo as publicações são de exemplo. No sistema real, a busca roda todo dia num servidor no Brasil.');
